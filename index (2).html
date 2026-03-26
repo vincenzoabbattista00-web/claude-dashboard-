@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Osmolife · Campaign Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070b12;--bg2:#0c1219;--bg3:#101820;--bg4:#18222e;--bg5:#1e2c3a;
+  --teal:#00d4e8;--teal2:#00a8b8;--teal3:#007a88;--teal-dim:rgba(0,212,232,.1);
+  --gold:#c9a84c;--gold2:#a07c2e;--gold-dim:rgba(201,168,76,.12);
+  --green:#00e896;--green2:#00b872;--red:#ff4757;--red2:#cc2f3d;--orange:#ffa502;--purple:#8b5cf6;
+  --text:#dce8f5;--text2:#7a98b5;--text3:#3d566e;--text4:#243342;
+  --border:rgba(0,212,232,.1);--border2:rgba(255,255,255,.05);--border3:rgba(255,255,255,.08)
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;line-height:1.5}
+
+/* GRID BG */
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:56px 56px;opacity:.35;pointer-events:none;z-index:0}
+
+/* GLOWS */
+.g1{position:fixed;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(0,212,232,.12),transparent 70%);top:-250px;right:-150px;pointer-events:none;z-index:0}
+.g2{position:fixed;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(201,168,76,.08),transparent 70%);bottom:-150px;left:-100px;pointer-events:none;z-index:0}
+.g3{position:fixed;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,.06),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:0}
+
+.shell{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+
+/* ── HEADER ── */
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:1px solid var(--border2);background:rgba(7,11,18,.9);backdrop-filter:blur(24px);position:sticky;top:0;z-index:200}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--teal),var(--teal3));border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:#000;letter-spacing:-.5px}
+.logo-name{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;letter-spacing:.04em}
+.logo-name em{color:var(--teal);font-style:normal}
+.logo-sub{font-size:10px;color:var(--text3);font-family:'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase;margin-top:1px}
+.hright{display:flex;align-items:center;gap:10px}
+.live-pill{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-family:'Space Mono',monospace;font-weight:700;border:1px solid;transition:all .3s}
+.live-pill.on{background:rgba(0,232,150,.08);border-color:rgba(0,232,150,.2);color:var(--green)}
+.live-pill.off{background:rgba(255,71,87,.06);border-color:rgba(255,71,87,.15);color:var(--red)}
+.ldot{width:5px;height:5px;border-radius:50%;background:currentColor;animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+.ts{font-size:10px;color:var(--text3);font-family:'Space Mono',monospace}
+.btn{padding:6px 14px;border-radius:6px;font-size:11px;font-weight:700;font-family:'Space Mono',monospace;cursor:pointer;border:none;transition:all .18s;letter-spacing:.04em;display:inline-flex;align-items:center;gap:5px}
+.btn-primary{background:var(--teal);color:#000}
+.btn-primary:hover{background:var(--teal2)}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border3)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+.btn-ai{background:linear-gradient(135deg,var(--purple),#6d28d9);color:#fff}
+.btn-ai:hover{opacity:.85}
+.btn-danger{background:rgba(255,71,87,.12);color:var(--red);border:1px solid rgba(255,71,87,.2)}
+
+/* ── TOKEN BAR ── */
+.tbar{padding:8px 28px;border-bottom:1px solid;display:flex;align-items:center;gap:10px;transition:all .3s}
+.tbar.warn{background:rgba(201,168,76,.05);border-color:rgba(201,168,76,.15)}
+.tbar.ok{background:rgba(0,232,150,.04);border-color:rgba(0,232,150,.1)}
+.tlabel{font-size:10px;font-family:'Space Mono',monospace;font-weight:700;letter-spacing:.08em;white-space:nowrap}
+.tbar.warn .tlabel{color:var(--gold)}
+.tbar.ok .tlabel{color:var(--green)}
+.tinput{flex:1;max-width:380px;background:rgba(255,255,255,.03);border:1px solid var(--border3);border-radius:5px;padding:5px 10px;font-size:11px;color:var(--text2);font-family:'Space Mono',monospace;outline:none}
+.tinput:focus{border-color:var(--teal);color:var(--text)}
+.tsel{background:var(--bg3);border:1px solid var(--border3);color:var(--text2);padding:5px 10px;border-radius:5px;font-size:11px;font-family:'Space Mono',monospace;outline:none;cursor:pointer}
+.tstatus{font-size:10px;color:var(--text3);font-family:'Space Mono',monospace}
+
+/* ── LAYOUT ── */
+main{flex:1;padding:24px 28px;display:flex;flex-direction:column;gap:20px}
+.sh{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.sh-title{font-family:'Space Mono',monospace;font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.sh-line{flex:1;height:1px;background:var(--border2)}
+.sh-right{display:flex;align-items:center;gap:8px}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:2px;background:var(--bg3);padding:3px;border-radius:7px;border:1px solid var(--border2)}
+.tab{padding:5px 12px;border-radius:5px;font-size:11px;font-family:'Space Mono',monospace;cursor:pointer;color:var(--text3);transition:all .15s;border:none;background:none;font-weight:700}
+.tab.active{background:var(--teal);color:#000}
+.tab:hover:not(.active){color:var(--text);background:var(--bg4)}
+
+/* ── PACING BANNER ── */
+.pacing-bar{background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:12px 18px;display:flex;align-items:center;gap:16px}
+.pac-label{font-size:10px;color:var(--text3);font-family:'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.pac-track{flex:1;height:8px;background:var(--bg4);border-radius:4px;overflow:hidden;position:relative}
+.pac-fill{height:100%;border-radius:4px;transition:width 1s ease;position:relative}
+.pac-fill.good{background:linear-gradient(90deg,var(--green),var(--teal))}
+.pac-fill.warn{background:linear-gradient(90deg,var(--orange),#ff6b35)}
+.pac-fill.bad{background:linear-gradient(90deg,var(--red),var(--red2))}
+.pac-target{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.4);border-radius:1px}
+.pac-stat{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;white-space:nowrap}
+.pac-items{display:flex;gap:20px;align-items:center}
+.pac-item{text-align:center}
+.pac-item .v{font-family:'Space Mono',monospace;font-size:16px;font-weight:700;color:var(--text)}
+.pac-item .l{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* ── KPI GRID ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.kcard{background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:14px 13px;position:relative;overflow:hidden;cursor:default;transition:all .2s}
+.kcard:hover{border-color:rgba(0,212,232,.2);transform:translateY(-1px)}
+.kcard::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:2px 2px 0 0}
+.kcard.c-teal::after{background:linear-gradient(90deg,var(--teal),transparent)}
+.kcard.c-green::after{background:linear-gradient(90deg,var(--green),transparent)}
+.kcard.c-gold::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.kcard.c-red::after{background:linear-gradient(90deg,var(--red),transparent)}
+.kcard.c-orange::after{background:linear-gradient(90deg,var(--orange),transparent)}
+.kcard.c-purple::after{background:linear-gradient(90deg,var(--purple),transparent)}
+.klabel{font-size:9px;color:var(--text3);font-family:'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.kvalue{font-family:'Space Mono',monospace;font-size:20px;font-weight:700;line-height:1;margin-bottom:5px}
+.kvalue.teal{color:var(--teal)}
+.kvalue.green{color:var(--green)}
+.kvalue.gold{color:var(--gold)}
+.kvalue.red{color:var(--red)}
+.kvalue.orange{color:var(--orange)}
+.kvalue.purple{color:var(--purple)}
+.kdelta{font-size:10px;color:var(--text3)}
+.kdelta.up{color:var(--green)}
+.kdelta.dn{color:var(--red)}
+.sparkline{margin-top:8px;opacity:.6}
+
+/* ── FUNNEL ── */
+.funnel-row{display:grid;grid-template-columns:repeat(5,1fr);gap:0}
+.funnel-step{background:var(--bg2);border:1px solid var(--border2);padding:16px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+.funnel-step:first-child{border-radius:10px 0 0 10px}
+.funnel-step:last-child{border-radius:0 10px 10px 0}
+.funnel-step+.funnel-step{border-left:none}
+.funnel-arrow{position:absolute;right:-12px;top:50%;transform:translateY(-50%);z-index:1;color:var(--text3);font-size:16px}
+.fn{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;margin-bottom:4px}
+.fl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;font-family:'Space Mono',monospace;margin-bottom:6px}
+.frate{font-size:11px;font-family:'Space Mono',monospace;padding:2px 8px;border-radius:10px;font-weight:700}
+.frate.good{background:rgba(0,232,150,.12);color:var(--green)}
+.frate.bad{background:rgba(255,71,87,.1);color:var(--red)}
+.frate.warn{background:rgba(255,165,2,.1);color:var(--orange)}
+.frate.neutral{background:var(--bg4);color:var(--text3)}
+
+/* ── TABLE ── */
+.tbl-wrap{background:var(--bg2);border:1px solid var(--border2);border-radius:10px;overflow:hidden}
+.tbl-head{display:grid;padding:10px 16px;background:var(--bg3);border-bottom:1px solid var(--border2)}
+.tbl-head.camps{grid-template-columns:2.5fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 90px}
+.tbl-head.ads-cols{grid-template-columns:2.5fr 1fr 1fr 1fr 1fr 1fr 1fr 100px}
+.th{font-size:9px;color:var(--text3);font-family:'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;gap:3px}
+.th:hover{color:var(--teal)}
+.trow{display:grid;padding:12px 16px;border-bottom:1px solid var(--border2);align-items:center;cursor:pointer;transition:background .12s}
+.trow.camps{grid-template-columns:2.5fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 90px}
+.trow.ads-cols{grid-template-columns:2.5fr 1fr 1fr 1fr 1fr 1fr 1fr 100px}
+.trow:last-child{border-bottom:none}
+.trow:hover{background:rgba(0,212,232,.03)}
+.trow.selected{background:rgba(0,212,232,.06);border-left:2px solid var(--teal)}
+.cn{display:flex;align-items:center;gap:8px}
+.sdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sdot.on{background:var(--green);box-shadow:0 0 5px var(--green)}
+.sdot.lrn{background:var(--orange);box-shadow:0 0 5px var(--orange)}
+.sdot.off{background:var(--text3)}
+.cn-label{font-size:12px;font-weight:500}
+.cn-sub{font-size:10px;color:var(--text3);margin-top:1px;font-family:'Space Mono',monospace}
+.tc{font-family:'Space Mono',monospace;font-size:11px;color:var(--text2)}
+.tc.v{color:var(--text);font-weight:700}
+.tc.g{color:var(--green)}
+.tc.b{color:var(--red)}
+.tc.w{color:var(--orange)}
+.btag{background:var(--teal-dim);border:1px solid rgba(0,212,232,.18);color:var(--teal);padding:2px 7px;border-radius:4px;font-size:9px;font-family:'Space Mono',monospace;font-weight:700}
+.lrn-tag{background:rgba(255,165,2,.1);border:1px solid rgba(255,165,2,.2);color:var(--orange);padding:2px 7px;border-radius:4px;font-size:9px;font-family:'Space Mono',monospace;font-weight:700}
+
+/* ── QUALITY RANK ── */
+.qrank{display:flex;gap:2px}
+.qbar{width:6px;height:14px;border-radius:2px;background:var(--bg4)}
+.qbar.filled{background:var(--teal)}
+.qbar.filled.good{background:var(--green)}
+.qbar.filled.bad{background:var(--red)}
+
+/* ── AD CARDS ── */
+.ad-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ad-card{background:var(--bg2);border:1px solid var(--border2);border-radius:10px;overflow:hidden;transition:border-color .2s}
+.ad-card:hover{border-color:rgba(0,212,232,.2)}
+.ad-head{padding:12px 14px;border-bottom:1px solid var(--border2);background:var(--bg3);display:flex;align-items:center;justify-content:space-between}
+.ad-name{font-size:12px;font-weight:600;margin-bottom:3px}
+.ad-status{font-size:9px;font-family:'Space Mono',monospace;font-weight:700}
+.ad-body{padding:12px 14px}
+.mrow{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border2)}
+.mrow:last-child{border-bottom:none}
+.mn{font-size:10px;color:var(--text3)}
+.mv{font-family:'Space Mono',monospace;font-size:11px;font-weight:700}
+
+/* ── VIDEO CARDS ── */
+.vid-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.vid-card{background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:18px}
+.vid-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.vid-name{font-size:13px;font-weight:600;margin-bottom:3px}
+.vid-meta{font-size:10px;color:var(--text3);font-family:'Space Mono',monospace}
+.vid-cpl{font-family:'Space Mono',monospace;font-size:22px;font-weight:700}
+.rbar-wrap{margin-bottom:8px}
+.rbar-head{display:flex;justify-content:space-between;margin-bottom:4px}
+.rbar-label{font-size:9px;color:var(--text3);font-family:'Space Mono',monospace;letter-spacing:.06em}
+.rbar-val{font-size:9px;font-family:'Space Mono',monospace;font-weight:700}
+.rtrack{height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.rfill{height:100%;border-radius:3px;transition:width 1s ease}
+.rfill.h{background:linear-gradient(90deg,var(--teal),var(--teal2))}
+.rfill.r25{background:linear-gradient(90deg,#22d3ee,#0891b2)}
+.rfill.r50{background:linear-gradient(90deg,#3b82f6,#1d4ed8)}
+.rfill.r75{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.rfill.thru{background:linear-gradient(90deg,var(--green),var(--green2))}
+.vid-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.pill{padding:3px 9px;border-radius:10px;font-size:9px;font-family:'Space Mono',monospace;font-weight:700;border:1px solid}
+.pill.ab{background:rgba(0,232,150,.1);color:var(--green);border-color:rgba(0,232,150,.2)}
+.pill.av{background:rgba(255,165,2,.08);color:var(--orange);border-color:rgba(255,165,2,.18)}
+.pill.bl{background:rgba(255,71,87,.08);color:var(--red);border-color:rgba(255,71,87,.18)}
+
+/* ── AI PANEL ── */
+.ai-panel{background:linear-gradient(135deg,rgba(139,92,246,.06),rgba(0,212,232,.04));border:1px solid rgba(139,92,246,.2);border-radius:10px;overflow:hidden}
+.ai-head{padding:14px 18px;border-bottom:1px solid rgba(139,92,246,.12);display:flex;align-items:center;justify-content:space-between}
+.ai-title{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--purple)}
+.ai-body{padding:18px;min-height:80px}
+.ai-placeholder{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:30px;text-align:center}
+.ai-ph-icon{font-size:28px;opacity:.4}
+.ai-ph-text{font-size:12px;color:var(--text3);max-width:320px;line-height:1.6}
+.ai-response{font-size:13px;color:var(--text2);line-height:1.75;white-space:pre-wrap}
+.ai-typing{display:flex;gap:4px;align-items:center;padding:8px 0}
+.ai-typing span{width:6px;height:6px;border-radius:50%;background:var(--purple);animation:typing .8s ease-in-out infinite}
+.ai-typing span:nth-child(2){animation-delay:.15s}
+.ai-typing span:nth-child(3){animation-delay:.3s}
+@keyframes typing{0%,100%{opacity:.2;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.ai-question-row{display:flex;gap:8px;padding:0 18px 14px;flex-wrap:wrap}
+.ai-q{padding:5px 12px;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.15);border-radius:20px;font-size:11px;color:var(--text2);cursor:pointer;transition:all .15s;font-family:'Space Mono',monospace}
+.ai-q:hover{background:rgba(139,92,246,.15);color:var(--text);border-color:var(--purple)}
+
+/* ── ALERTS ── */
+.alert-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.alert{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:8px;border:1px solid;border-left:3px solid}
+.alert.crit{border-color:rgba(255,71,87,.15);border-left-color:var(--red);background:rgba(255,71,87,.04)}
+.alert.warn{border-color:rgba(255,165,2,.12);border-left-color:var(--orange);background:rgba(255,165,2,.03)}
+.alert.info{border-color:rgba(0,212,232,.1);border-left-color:var(--teal);background:rgba(0,212,232,.03)}
+.alert.good{border-color:rgba(0,232,150,.1);border-left-color:var(--green);background:rgba(0,232,150,.03)}
+.alert-body strong{font-size:11px;font-weight:600;color:var(--text);display:block;margin-bottom:2px}
+.alert-body span{font-size:10px;color:var(--text2);line-height:1.5}
+.alert-time{font-size:9px;color:var(--text3);font-family:'Space Mono',monospace;margin-left:auto;flex-shrink:0;margin-top:2px}
+
+/* ── EMPTY / LOADING ── */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px;gap:12px;text-align:center}
+.empty-icon{font-size:36px;opacity:.25}
+.empty-t{font-size:13px;font-weight:600;color:var(--text2)}
+.empty-s{font-size:11px;color:var(--text3);max-width:280px;line-height:1.6}
+.spin{width:28px;height:28px;border:2px solid var(--border2);border-top-color:var(--teal);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1400px){.kpi-grid{grid-template-columns:repeat(4,1fr)}.funnel-row{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1000px){.kpi-grid{grid-template-columns:repeat(3,1fr)}.ad-grid,.vid-grid{grid-template-columns:1fr}.alert-grid{grid-template-columns:1fr}}
+@media(max-width:700px){main{padding:14px}.kpi-grid{grid-template-columns:repeat(2,1fr)}.funnel-row{grid-template-columns:1fr 1fr}}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--bg5)}
+</style>
+</head>
+<body>
+<div class="g1"></div><div class="g2"></div><div class="g3"></div>
+<div class="shell">
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">OS</div>
+    <div>
+      <div class="logo-name">Osmo<em>life</em> · Campaign Intelligence</div>
+      <div class="logo-sub">Medical Service · Vincent Marketing</div>
+    </div>
+  </div>
+  <div class="hright">
+    <div class="live-pill off" id="livePill"><div class="ldot"></div><span id="liveText">OFFLINE</span></div>
+    <div class="ts" id="tsEl">—</div>
+    <button class="btn btn-ghost" onclick="loadData()">↻ Aggiorna</button>
+    <button class="btn btn-ai" onclick="runAIAnalysis('analisi_completa')">🤖 Analisi AI</button>
+    <button class="btn btn-ghost" onclick="exportCSV()">↓ CSV</button>
+  </div>
+</header>
+
+<!-- TOKEN BAR -->
+<div class="tbar warn" id="tbar">
+  <div class="tlabel" id="tlabel">⚠ CONNETTI META</div>
+  <input type="password" class="tinput" id="tok" placeholder="Incolla Access Token Meta...">
+  <select class="tsel" id="accSel" onchange="ACCOUNT_ID=this.value">
+    <option value="110254329707839">Medical Service Osmolife</option>
+  </select>
+  <button class="btn btn-primary" onclick="connect()">Connetti</button>
+  <span class="tstatus" id="tstat"></span>
+  <div style="margin-left:auto;display:flex;gap:8px">
+    <button class="btn btn-ghost" onclick="toggleTbar()" style="font-size:9px;padding:4px 8px">Nascondi</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main>
+
+<!-- PACING -->
+<div id="pacingSection" style="display:none">
+  <div class="sh"><div class="sh-title">Pacing Budget · Oggi</div><div class="sh-line"></div></div>
+  <div class="pacing-bar">
+    <div class="pac-label">Spesa vs Target</div>
+    <div class="pac-track" style="flex:1">
+      <div class="pac-fill good" id="pacFill" style="width:0%"></div>
+      <div class="pac-target" id="pacTarget" style="left:0%"></div>
+    </div>
+    <div class="pac-stat" id="pacStat">—</div>
+    <div style="width:1px;height:30px;background:var(--border2);margin:0 8px"></div>
+    <div class="pac-items">
+      <div class="pac-item"><div class="v" id="pacSpend">—</div><div class="l">Speso</div></div>
+      <div class="pac-item"><div class="v" id="pacBudget">—</div><div class="l">Budget</div></div>
+      <div class="pac-item"><div class="v teal" id="pacProjCPL">—</div><div class="l">CPL Proiettato</div></div>
+      <div class="pac-item"><div class="v" id="pacLeads">—</div><div class="l">Lead Oggi</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FUNNEL -->
+<div id="funnelSection" style="display:none">
+  <div class="sh"><div class="sh-title">Funnel · Performance</div><div class="sh-line"></div>
+    <div class="sh-right"><span style="font-size:10px;color:var(--text3);font-family:'Space Mono',monospace">Target: 3 vendite/sett</span></div>
+  </div>
+  <div class="funnel-row" id="funnelRow"></div>
+</div>
+
+<!-- KPI -->
+<div>
+  <div class="sh">
+    <div class="sh-title">Account · Overview</div>
+    <div class="sh-line"></div>
+    <div class="sh-right">
+      <div class="tabs">
+        <button class="tab active" onclick="setPeriod('today',this)">Oggi</button>
+        <button class="tab" onclick="setPeriod('yesterday',this)">Ieri</button>
+        <button class="tab" onclick="setPeriod('last_7d',this)">7gg</button>
+        <button class="tab" onclick="setPeriod('last_14d',this)">14gg</button>
+        <button class="tab" onclick="setPeriod('last_30d',this)">30gg</button>
+      </div>
+    </div>
+  </div>
+  <div class="kpi-grid" id="kpiGrid">
+    <div class="kcard c-teal"><div class="klabel">Spesa</div><div class="kvalue teal" id="k-spend">—</div><div class="kdelta" id="k-spend-d">—</div></div>
+    <div class="kcard c-green"><div class="klabel">Lead</div><div class="kvalue green" id="k-leads">—</div><div class="kdelta" id="k-leads-d">—</div></div>
+    <div class="kcard c-gold"><div class="klabel">CPL</div><div class="kvalue gold" id="k-cpl">—</div><div class="kdelta" id="k-cpl-d">—</div></div>
+    <div class="kcard c-teal"><div class="klabel">Impression</div><div class="kvalue" id="k-impr">—</div><div class="kdelta">totali</div></div>
+    <div class="kcard"><div class="klabel">Click Link</div><div class="kvalue" id="k-clicks">—</div><div class="kdelta" id="k-ctr">—</div></div>
+    <div class="kcard"><div class="klabel">CPM</div><div class="kvalue" id="k-cpm">—</div><div class="kdelta">€/1000 impr</div></div>
+    <div class="kcard"><div class="klabel">Reach</div><div class="kvalue" id="k-reach">—</div><div class="kdelta">persone uniche</div></div>
+    <div class="kcard c-orange"><div class="klabel">Freq. Media</div><div class="kvalue" id="k-freq">—</div><div class="kdelta" id="k-freq-d">—</div></div>
+  </div>
+</div>
+
+<!-- CAMPAIGNS TABLE -->
+<div>
+  <div class="sh"><div class="sh-title">Campagne</div><div class="sh-line"></div></div>
+  <div class="tbl-wrap">
+    <div class="tbl-head camps">
+      <div class="th">Campagna</div>
+      <div class="th">Spesa</div>
+      <div class="th">Lead</div>
+      <div class="th">CPL</div>
+      <div class="th">CTR</div>
+      <div class="th">CPM</div>
+      <div class="th">Freq.</div>
+      <div class="th">Reach</div>
+      <div class="th">Budget</div>
+    </div>
+    <div id="campsBody">
+      <div class="empty"><div class="empty-icon">📡</div><div class="empty-t">Nessun dato</div><div class="empty-s">Connetti il token Meta per vedere le campagne</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- AD SET DETAIL -->
+<div id="adsetSec" style="display:none">
+  <div class="sh">
+    <div class="sh-title" id="adsetTitle">Gruppi di inserzioni</div>
+    <div class="sh-line"></div>
+    <button class="btn btn-ghost" onclick="closeAdsets()" style="font-size:9px;padding:3px 8px">✕ Chiudi</button>
+  </div>
+  <div class="ad-grid" id="adsetGrid"></div>
+</div>
+
+<!-- ADS TABLE -->
+<div id="adsSec" style="display:none">
+  <div class="sh"><div class="sh-title" id="adsTitle">Inserzioni</div><div class="sh-line"></div></div>
+  <div class="tbl-wrap">
+    <div class="tbl-head ads-cols">
+      <div class="th">Inserzione</div>
+      <div class="th">Spesa</div>
+      <div class="th">Lead</div>
+      <div class="th">CPL</div>
+      <div class="th">Hook</div>
+      <div class="th">CTR</div>
+      <div class="th">Qualità</div>
+      <div class="th">Stato</div>
+    </div>
+    <div id="adsBody"></div>
+  </div>
+</div>
+
+<!-- VIDEO METRICS -->
+<div id="vidSec" style="display:none">
+  <div class="sh"><div class="sh-title">Performance Video</div><div class="sh-line"></div></div>
+  <div class="vid-grid" id="vidGrid"></div>
+</div>
+
+<!-- AI ANALYSIS -->
+<div>
+  <div class="sh"><div class="sh-title">🤖 Analisi Intelligente</div><div class="sh-line"></div></div>
+  <div class="ai-panel">
+    <div class="ai-head">
+      <div class="ai-title">⬡ Claude AI · Campaign Analyst</div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-ai" onclick="runAIAnalysis('analisi_completa')">Analisi Completa</button>
+        <button class="btn btn-ghost" onclick="clearAI()">Pulisci</button>
+      </div>
+    </div>
+    <div class="ai-question-row">
+      <div class="ai-q" onclick="runAIAnalysis('cpl_analysis')">📊 Analizza CPL</div>
+      <div class="ai-q" onclick="runAIAnalysis('video_analysis')">🎬 Performance Video</div>
+      <div class="ai-q" onclick="runAIAnalysis('budget_advice')">💰 Consigli Budget</div>
+      <div class="ai-q" onclick="runAIAnalysis('learning_phase')">📈 Learning Phase</div>
+      <div class="ai-q" onclick="runAIAnalysis('creative_advice')">🎨 Creatività</div>
+      <div class="ai-q" onclick="runAIAnalysis('weekly_report')">📋 Report Settimanale</div>
+    </div>
+    <div class="ai-body" id="aiBody">
+      <div class="ai-placeholder">
+        <div class="ai-ph-icon">🤖</div>
+        <div class="ai-ph-text">Connetti il token Meta, carica i dati e chiedi un'analisi. Claude leggerà tutte le metriche in tempo reale e risponderà come un media buyer senior.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ALERTS -->
+<div>
+  <div class="sh"><div class="sh-title">Alert & Anomalie</div><div class="sh-line"></div>
+    <button class="btn btn-ghost" onclick="clearAlerts()" style="font-size:9px;padding:3px 8px">Pulisci</button>
+  </div>
+  <div class="alert-grid" id="alertGrid">
+    <div class="alert info">
+      <div class="alert-body"><strong>Dashboard pronta</strong><span>Connetti il token Meta per attivare monitoraggio in tempo reale e alert automatici.</span></div>
+      <div class="alert-time">adesso</div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// CONFIG & STATE
+// ══════════════════════════════════════════════
+const API = 'https://graph.facebook.com/v19.0';
+const ANTHROPIC_API = 'https://api.anthropic.com/v1/messages';
+
+let TOKEN = '';
+let ACCOUNT_ID = '110254329707839';
+let PERIOD = 'today';
+let REFRESH_IV = null;
+let LAST_DATA = {account:{}, campaigns:[], adsets:[], ads:[]};
+let SELECTED_CAMPAIGN = null;
+let TBAR_VISIBLE = true;
+
+// Funnel state (inserisci i tuoi dati reali)
+const FUNNEL = {
+  ticket: 1900,
+  setterRate: 0.20,
+  closureRate: 0.33,
+  targetSales: 3
+};
+
+// ══════════════════════════════════════════════
+// UI HELPERS
+// ══════════════════════════════════════════════
+function $(id){ return document.getElementById(id) }
+function setLive(on){
+  const p=$('livePill'); p.className='live-pill '+(on?'on':'off');
+  $('liveText').textContent=on?'LIVE':'OFFLINE';
+}
+function setStatus(msg,type){
+  const el=$('tstat'); el.textContent=msg;
+  el.style.color=type==='ok'?'var(--green)':type==='w'?'var(--orange)':'var(--text3)';
+}
+function toggleTbar(){
+  TBAR_VISIBLE=!TBAR_VISIBLE;
+  $('tbar').style.display=TBAR_VISIBLE?'flex':'none';
+}
+function setPeriod(p,btn){
+  PERIOD=p;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  if(TOKEN) loadData();
+}
+function closeAdsets(){
+  $('adsetSec').style.display='none';
+  $('adsSec').style.display='none';
+  $('vidSec').style.display='none';
+  document.querySelectorAll('.trow').forEach(r=>r.classList.remove('selected'));
+}
+
+// ══════════════════════════════════════════════
+// CONNECT
+// ══════════════════════════════════════════════
+function connect(){
+  const v=$('tok').value.trim();
+  if(!v){ setStatus('Inserisci token','w'); return; }
+  TOKEN=v;
+  $('tok').value='●'.repeat(24);
+  setStatus('Connessione...','');
+  loadData();
+}
+
+// ══════════════════════════════════════════════
+// API FETCH
+// ══════════════════════════════════════════════
+async function apiFetch(ep, params={}){
+  const url=new URL(`${API}/${ep}`);
+  url.searchParams.set('access_token',TOKEN);
+  Object.entries(params).forEach(([k,v])=>url.searchParams.set(k,v));
+  const r=await fetch(url.toString());
+  const d=await r.json();
+  if(d.error) throw new Error(d.error.message);
+  return d;
+}
+
+// ══════════════════════════════════════════════
+// LOAD ALL DATA
+// ══════════════════════════════════════════════
+async function loadData(){
+  if(!TOKEN) return;
+  setStatus('Caricamento...','');
+  try {
+    const [accIns, campaigns] = await Promise.all([
+      fetchAccountInsights(),
+      fetchCampaigns()
+    ]);
+    LAST_DATA.account = accIns;
+    LAST_DATA.campaigns = campaigns;
+
+    renderKPIs(accIns);
+    renderCampaigns(campaigns);
+    renderPacing(accIns, campaigns);
+    renderFunnel(accIns);
+    checkAlerts(accIns, campaigns);
+
+    setLive(true);
+    $('tsEl').textContent='Aggiornato '+new Date().toLocaleTimeString('it-IT');
+    $('tbar').className='tbar ok';
+    $('tlabel').textContent='✓ META CONNESSO';
+    setStatus('✓ OK','ok');
+
+    if(!REFRESH_IV) REFRESH_IV=setInterval(loadData,5*60*1000);
+  } catch(e){
+    setLive(false);
+    setStatus('Errore: '+e.message,'w');
+    addAlert('crit','Errore API',e.message);
+  }
+}
+
+// ══════════════════════════════════════════════
+// FETCH FUNCTIONS
+// ══════════════════════════════════════════════
+const INS_FIELDS = 'spend,impressions,reach,frequency,clicks,ctr,cpm,inline_link_clicks,inline_link_click_ctr,actions,cost_per_action_type';
+const VID_FIELDS = ',video_3_sec_watched_actions,video_thruplay_watched_actions,video_p25_watched_actions,video_p50_watched_actions,video_p75_watched_actions,video_avg_time_watched_actions';
+
+async function fetchAccountInsights(){
+  const d=await apiFetch(`act_${ACCOUNT_ID}/insights`,{fields:INS_FIELDS,date_preset:PERIOD,level:'account'});
+  return d.data&&d.data[0]?d.data[0]:{};
+}
+
+async function fetchCampaigns(){
+  const d=await apiFetch(`act_${ACCOUNT_ID}/campaigns`,{
+    fields:`name,status,effective_status,daily_budget,insights.date_preset(${PERIOD}){${INS_FIELDS}}`,
+    limit:50
+  });
+  let camps=d.data||[];
+  
+  // Fetch main campaign directly by ID if not in list
+  const MAIN_ID='23852320842070694';
+  if(!camps.find(c=>c.id===MAIN_ID)){
+    try{
+      const main=await apiFetch(MAIN_ID,{
+        fields:`name,status,effective_status,daily_budget,insights.date_preset(${PERIOD}){${INS_FIELDS}}`
+      });
+      if(main&&main.id) camps.unshift(main);
+    } catch(e){ console.warn('Main campaign fetch failed:',e.message); }
+  }
+  return camps;
+}
+
+async function fetchAdSets(campaignId){
+  const d=await apiFetch(`${campaignId}/adsets`,{
+    fields:`name,status,daily_budget,insights.date_preset(${PERIOD}){${INS_FIELDS}}`,
+    limit:20
+  });
+  return d.data||[];
+}
+
+async function fetchAds(campaignId){
+  const d=await apiFetch(`${campaignId}/ads`,{
+    fields:`name,status,adcreatives{name},insights.date_preset(${PERIOD}){${INS_FIELDS}${VID_FIELDS},quality_ranking,engagement_ranking,conversion_ranking}`,
+    limit:30
+  });
+  return d.data||[];
+}
+
+// ══════════════════════════════════════════════
+// RENDER KPIs
+// ══════════════════════════════════════════════
+function renderKPIs(ins){
+  const spend=pf(ins.spend);
+  const impr=pi(ins.impressions);
+  const reach=pi(ins.reach);
+  const freq=pf(ins.frequency);
+  const clicks=pi(ins.inline_link_clicks);
+  const ctr=pf(ins.inline_link_click_ctr);
+  const cpm=pf(ins.cpm);
+  const leads=getLeads(ins);
+  const cpl=leads>0?spend/leads:0;
+
+  $('k-spend').textContent='€'+spend.toFixed(2);
+  $('k-leads').textContent=leads;
+  $('k-cpl').textContent=cpl>0?'€'+cpl.toFixed(2):'—';
+  $('k-impr').textContent=fmtN(impr);
+  $('k-clicks').textContent=fmtN(clicks);
+  $('k-ctr').textContent='CTR link: '+ctr.toFixed(2)+'%';
+  $('k-cpm').textContent='€'+cpm.toFixed(2);
+  $('k-reach').textContent=fmtN(reach);
+  $('k-freq').textContent=freq.toFixed(2);
+
+  const cplEl=$('k-cpl');
+  if(cpl>0&&cpl<10) cplEl.className='kvalue green';
+  else if(cpl>=10&&cpl<20) cplEl.className='kvalue gold';
+  else if(cpl>=20) cplEl.className='kvalue red';
+  else cplEl.className='kvalue';
+
+  const freqEl=$('k-freq');
+  freqEl.className=freq>3?'kvalue red':freq>2?'kvalue orange':'kvalue';
+  $('k-freq-d').textContent=freq>3?'⚠ Saturazione':freq>2?'Monitorare':'OK';
+  $('k-freq-d').className='kdelta '+(freq>3?'dn':freq>2?'':'up');
+}
+
+// ══════════════════════════════════════════════
+// RENDER PACING
+// ══════════════════════════════════════════════
+function renderPacing(ins, campaigns){
+  $('pacingSection').style.display='block';
+  const spend=pf(ins.spend);
+  const leads=getLeads(ins);
+
+  const totalBudget=campaigns.reduce((s,c)=>s+(c.daily_budget?parseInt(c.daily_budget)/100:0),0);
+  const now=new Date();
+  const minutesPassed=now.getHours()*60+now.getMinutes();
+  const dayProgress=minutesPassed/(24*60);
+  const expectedSpend=totalBudget*dayProgress;
+  const pct=totalBudget>0?(spend/totalBudget*100):0;
+  const expectedPct=dayProgress*100;
+
+  const fill=$('pacFill');
+  fill.style.width=Math.min(pct,100)+'%';
+  fill.className='pac-fill '+(pct>expectedPct+15?'bad':pct<expectedPct-20?'warn':'good');
+  $('pacTarget').style.left=Math.min(expectedPct,98)+'%';
+
+  const projectedSpend=dayProgress>0?spend/dayProgress:0;
+  const projectedLeads=dayProgress>0?leads/dayProgress:0;
+  const projCPL=projectedLeads>0?projectedSpend/projectedLeads:0;
+
+  $('pacStat').textContent=pct.toFixed(0)+'% del budget';
+  $('pacStat').style.color=pct>expectedPct+15?'var(--red)':pct<expectedPct-20?'var(--orange)':'var(--green)';
+  $('pacSpend').textContent='€'+spend.toFixed(0);
+  $('pacBudget').textContent='€'+totalBudget.toFixed(0)+'/g';
+  $('pacProjCPL').textContent=projCPL>0?'€'+projCPL.toFixed(2):'—';
+  $('pacLeads').textContent=leads;
+}
+
+// ══════════════════════════════════════════════
+// RENDER FUNNEL
+// ══════════════════════════════════════════════
+function renderFunnel(ins){
+  $('funnelSection').style.display='block';
+  const leads=getLeads(ins);
+  const spend=pf(ins.spend);
+  const cpl=leads>0?spend/leads:0;
+  const appuntamenti=Math.round(leads*FUNNEL.setterRate);
+  const vendite=Math.round(appuntamenti*FUNNEL.closureRate);
+  const fatturato=vendite*FUNNEL.ticket;
+  const roas=spend>0?fatturato/spend:0;
+
+  $('funnelRow').innerHTML=`
+    <div class="funnel-step"><div class="fn teal">${fmtN(pi(ins.reach))}</div><div class="fl">Reach</div><div class="frate neutral">persone</div><div class="funnel-arrow">›</div></div>
+    <div class="funnel-step"><div class="fn" style="color:var(--text)">${leads}</div><div class="fl">Lead</div><div class="frate ${cpl<15?'good':cpl<30?'warn':'bad'}">CPL €${cpl>0?cpl.toFixed(2):'—'}</div><div class="funnel-arrow">›</div></div>
+    <div class="funnel-step"><div class="fn" style="color:var(--orange)">${appuntamenti}</div><div class="fl">Appuntamenti</div><div class="frate ${FUNNEL.setterRate>=0.35?'good':FUNNEL.setterRate>=0.20?'warn':'bad'}">Setter ${(FUNNEL.setterRate*100).toFixed(0)}%</div><div class="funnel-arrow">›</div></div>
+    <div class="funnel-step"><div class="fn" style="color:var(--green)">${vendite}</div><div class="fl">Vendite</div><div class="frate ${FUNNEL.closureRate>=0.35?'good':'warn'}">Chiusura ${(FUNNEL.closureRate*100).toFixed(0)}%</div><div class="funnel-arrow">›</div></div>
+    <div class="funnel-step"><div class="fn" style="color:var(--gold)">€${fmtN(fatturato)}</div><div class="fl">Fatturato</div><div class="frate ${roas>=3?'good':roas>=1.5?'warn':'bad'}">ROAS ${roas.toFixed(1)}x</div></div>`;
+}
+
+// ══════════════════════════════════════════════
+// RENDER CAMPAIGNS
+// ══════════════════════════════════════════════
+function renderCampaigns(camps){
+  const body=$('campsBody');
+  if(!camps.length){
+    body.innerHTML='<div class="empty"><div class="empty-icon">📭</div><div class="empty-t">Nessuna campagna</div></div>';
+    return;
+  }
+  body.innerHTML=camps.map(c=>{
+    const ins=getIns(c);
+    const spend=pf(ins.spend),impr=pi(ins.impressions),reach=pi(ins.reach);
+    const freq=pf(ins.frequency),ctr=pf(ins.inline_link_click_ctr),cpm=pf(ins.cpm);
+    const leads=getLeads(ins);
+    const cpl=leads>0?spend/leads:0;
+    const budget=c.daily_budget?'€'+(parseInt(c.daily_budget)/100).toFixed(0):' — ';
+    const isOn=c.status==='ACTIVE';
+    const isLrn=isOn&&leads<5;
+    const dotCls=isOn?(isLrn?'lrn':'on'):'off';
+    const cplCls=cpl>0?(cpl<15?'g':cpl<30?'w':'b'):'';
+    const freqCls=freq>3?'b':freq>2?'w':'';
+    return `<div class="trow camps" onclick="selectCampaign('${c.id}','${escH(c.name)}',this)">
+      <div class="cn">
+        <div class="sdot ${dotCls}"></div>
+        <div><div class="cn-label">${escH(c.name)}</div>
+        <div class="cn-sub">${isLrn?'🟠 apprendimento · ':''} ${fmtN(impr)} impr · ${leads} lead</div></div>
+      </div>
+      <div class="tc v">€${spend.toFixed(2)}</div>
+      <div class="tc ${cpl>0?(leads>0?'g':''):''}"> ${leads||'—'}</div>
+      <div class="tc ${cplCls}">${cpl>0?'€'+cpl.toFixed(2):'—'}</div>
+      <div class="tc">${ctr.toFixed(2)}%</div>
+      <div class="tc">€${cpm.toFixed(2)}</div>
+      <div class="tc ${freqCls}">${freq.toFixed(2)}</div>
+      <div class="tc">${fmtN(reach)}</div>
+      <div class="tc">${isLrn?`<span class="lrn-tag">LEARNING</span>`:`<span class="btag">${budget}/g</span>`}</div>
+    </div>`;
+  }).join('');
+}
+
+async function selectCampaign(id, name, row){
+  if(SELECTED_CAMPAIGN===id){ closeAdsets(); SELECTED_CAMPAIGN=null; return; }
+  SELECTED_CAMPAIGN=id;
+  document.querySelectorAll('.trow').forEach(r=>r.classList.remove('selected'));
+  row.classList.add('selected');
+  $('adsetTitle').textContent='Gruppi · '+name;
+  $('adsTitle').textContent='Inserzioni · '+name;
+  $('adsetSec').style.display='block';
+  $('adsetGrid').innerHTML='<div class="empty"><div class="spin"></div></div>';
+  try{
+    const [adsets,ads]=await Promise.all([fetchAdSets(id),fetchAds(id)]);
+    LAST_DATA.adsets=adsets; LAST_DATA.ads=ads;
+    renderAdSets(adsets);
+    renderAdsTable(ads);
+    renderVideoMetrics(ads);
+  } catch(e){ addAlert('warn','Errore dettaglio',e.message); }
+}
+
+// ══════════════════════════════════════════════
+// RENDER AD SETS
+// ══════════════════════════════════════════════
+function renderAdSets(adsets){
+  $('adsetGrid').innerHTML=adsets.map(a=>{
+    const ins=getIns(a);
+    const spend=pf(ins.spend),leads=getLeads(ins);
+    const cpl=leads>0?spend/leads:0;
+    const freq=pf(ins.frequency),ctr=pf(ins.inline_link_click_ctr),cpm=pf(ins.cpm);
+    const impr=pi(ins.impressions),reach=pi(ins.reach),clicks=pi(ins.inline_link_clicks);
+    const sc=a.status==='ACTIVE'?'on':'off';
+    const cplC=cpl>0?(cpl<15?'var(--green)':cpl<30?'var(--gold)':'var(--red)'):'var(--text)';
+    const freqC=freq>3?'var(--red)':freq>2?'var(--orange)':'var(--text)';
+    const budget=a.daily_budget?'€'+(parseInt(a.daily_budget)/100).toFixed(0):' — ';
+    return `<div class="ad-card">
+      <div class="ad-head">
+        <div><div class="ad-name">${escH(a.name)}</div><div class="ad-status" style="color:${sc==='on'?'var(--green)':'var(--text3)'}">${a.status}</div></div>
+        <span class="btag">${budget}/g</span>
+      </div>
+      <div class="ad-body">
+        <div class="mrow"><span class="mn">Spesa</span><span class="mv">€${spend.toFixed(2)}</span></div>
+        <div class="mrow"><span class="mn">Lead</span><span class="mv" style="color:${leads>0?'var(--green)':'var(--text)'}">${leads||0}</span></div>
+        <div class="mrow"><span class="mn">CPL</span><span class="mv" style="color:${cplC}">${cpl>0?'€'+cpl.toFixed(2):'—'}</span></div>
+        <div class="mrow"><span class="mn">Impression</span><span class="mv">${fmtN(impr)}</span></div>
+        <div class="mrow"><span class="mn">Reach</span><span class="mv">${fmtN(reach)}</span></div>
+        <div class="mrow"><span class="mn">Click link</span><span class="mv">${fmtN(clicks)}</span></div>
+        <div class="mrow"><span class="mn">CTR link</span><span class="mv">${ctr.toFixed(2)}%</span></div>
+        <div class="mrow"><span class="mn">CPM</span><span class="mv">€${cpm.toFixed(2)}</span></div>
+        <div class="mrow"><span class="mn">Frequenza</span><span class="mv" style="color:${freqC}">${freq.toFixed(2)}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// RENDER ADS TABLE
+// ══════════════════════════════════════════════
+function renderAdsTable(ads){
+  $('adsSec').style.display='block';
+  const body=$('adsBody');
+  if(!ads.length){ body.innerHTML='<div class="empty"><div class="empty-t">Nessuna inserzione</div></div>'; return; }
+  body.innerHTML=ads.map(a=>{
+    const ins=getIns(a);
+    const spend=pf(ins.spend),leads=getLeads(ins);
+    const cpl=leads>0?spend/leads:0;
+    const ctr=pf(ins.inline_link_click_ctr);
+    const impr=pi(ins.impressions);
+    const v3=getVidMetric(ins,'video_3_sec_watched_actions');
+    const hookRate=impr>0?(v3/impr*100):0;
+    const isOn=a.status==='ACTIVE';
+    const cplC=cpl>0?(cpl<15?'g':cpl<30?'w':'b'):'';
+    const hookC=hookRate>20?'g':hookRate>10?'w':'b';
+    const qr=ins.quality_ranking||'';
+    const qScore=qr.includes('ABOVE')?3:qr.includes('BELOW')?1:2;
+    const qColor=qScore===3?'good':qScore===1?'bad':'';
+    return `<div class="trow ads-cols">
+      <div class="cn"><div class="sdot ${isOn?'on':'off'}"></div>
+        <div><div class="cn-label">${escH(a.name)}</div>
+        <div class="cn-sub">${fmtN(impr)} impr · ${leads} lead</div></div>
+      </div>
+      <div class="tc v">€${spend.toFixed(2)}</div>
+      <div class="tc ${leads>0?'g':''}">${leads||'—'}</div>
+      <div class="tc ${cplC}">${cpl>0?'€'+cpl.toFixed(2):'—'}</div>
+      <div class="tc ${hookC}">${hookRate>0?hookRate.toFixed(1)+'%':'—'}</div>
+      <div class="tc">${ctr.toFixed(2)}%</div>
+      <div class="tc"><div class="qrank">
+        ${[1,2,3].map(i=>`<div class="qbar ${i<=qScore?'filled '+qColor:''}"></div>`).join('')}
+        <span style="font-size:9px;margin-left:4px;color:var(--text3)">${qr?qr.replace(/_/g,' ').replace('RANKING','').trim():'—'}</span>
+      </div></div>
+      <div class="tc"><span style="color:${isOn?'var(--green)':'var(--text3)'};font-size:10px;font-family:Space Mono,monospace">${a.status}</span></div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// VIDEO METRICS
+// ══════════════════════════════════════════════
+function renderVideoMetrics(ads){
+  const vidSec=$('vidSec'), grid=$('vidGrid');
+  const videoAds=ads.filter(a=>getIns(a).impressions);
+  if(!videoAds.length){ vidSec.style.display='none'; return; }
+  vidSec.style.display='block';
+  grid.innerHTML=videoAds.map(a=>{
+    const ins=getIns(a);
+    const spend=pf(ins.spend),leads=getLeads(ins),impr=pi(ins.impressions);
+    const cpl=leads>0?spend/leads:0;
+    const v3=getVidMetric(ins,'video_3_sec_watched_actions');
+    const vThru=getVidMetric(ins,'video_thruplay_watched_actions');
+    const v25=getVidMetric(ins,'video_p25_watched_actions');
+    const v50=getVidMetric(ins,'video_p50_watched_actions');
+    const v75=getVidMetric(ins,'video_p75_watched_actions');
+    const hookR=impr>0?v3/impr*100:0;
+    const thruR=impr>0?vThru/impr*100:0;
+    const r25=v3>0?v25/v3*100:0;
+    const r50=v3>0?v50/v3*100:0;
+    const r75=v3>0?v75/v3*100:0;
+    const cplC=cpl>0&&cpl<15?'var(--green)':cpl<30?'var(--gold)':'var(--red)';
+    const hC=hookR>20?'var(--green)':hookR>10?'var(--gold)':'var(--red)';
+    const qr=ins.quality_ranking||'';
+    const er=ins.engagement_ranking||'';
+    const cr=ins.conversion_ranking||'';
+    function bar(pct,cls,label,val){
+      return `<div class="rbar-wrap"><div class="rbar-head"><span class="rbar-label">${label}</span><span class="rbar-val" style="color:${pct>40?'var(--green)':pct>20?'var(--gold)':'var(--red)'}">${val}</span></div><div class="rtrack"><div class="rfill ${cls}" style="width:${Math.min(pct,100)}%"></div></div></div>`;
+    }
+    function pillRank(r){
+      if(!r) return '';
+      const ab=r.includes('ABOVE');const bl=r.includes('BELOW');
+      return `<span class="pill ${ab?'ab':bl?'bl':'av'}">${r.replace(/_/g,' ').split(' ').slice(0,1).join('')}</span>`;
+    }
+    return `<div class="vid-card">
+      <div class="vid-top">
+        <div><div class="vid-name">${escH(a.name)}</div><div class="vid-meta">${leads} lead · ${fmtN(impr)} impr · €${spend.toFixed(2)} spesi</div></div>
+        <div class="vid-cpl" style="color:${cplC}">${cpl>0?'€'+cpl.toFixed(2):'—'}</div>
+      </div>
+      ${bar(Math.min(hookR*2,100),'h','Hook Rate (3 sec)',`<span style="color:${hC}">${hookR.toFixed(1)}%</span>`)}
+      ${bar(r25,'r25','Retention 25%',r25.toFixed(1)+'%')}
+      ${bar(r50,'r50','Retention 50%',r50.toFixed(1)+'%')}
+      ${bar(r75,'r75','Retention 75%',r75.toFixed(1)+'%')}
+      ${bar(thruR,'thru','ThruPlay',thruR.toFixed(1)+'%')}
+      <div class="vid-pills" style="margin-top:14px">
+        <span class="pill ${hookR>15?'ab':hookR>8?'av':'bl'}">Hook ${hookR>15?'↑ OTTIMO':hookR>8?'OK':'↓ BASSO'}</span>
+        <span class="pill ${r50>40?'ab':r50>20?'av':'bl'}">Mid-Drop ${r50>40?'OK':r50>20?'MOD':'↓ ALTO'}</span>
+        <span class="pill ${leads>2?'ab':leads>0?'av':'bl'}">${leads>0?leads+' LEAD':'0 LEAD'}</span>
+        ${qr?pillRank(qr):''}${er?pillRank(er):''}${cr?pillRank(cr):''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// AI ANALYSIS
+// ══════════════════════════════════════════════
+async function runAIAnalysis(type){
+  const body=$('aiBody');
+  body.innerHTML='<div class="ai-body"><div class="ai-typing"><span></span><span></span><span></span></div></div>';
+
+  const acc=LAST_DATA.account;
+  const camps=LAST_DATA.campaigns;
+  const adsets=LAST_DATA.adsets;
+  const ads=LAST_DATA.ads;
+
+  if(!acc.spend && !camps.length){
+    body.innerHTML='<div class="ai-placeholder"><div class="ai-ph-icon">⚠️</div><div class="ai-ph-text">Carica prima i dati delle campagne cliccando "Aggiorna"</div></div>';
+    return;
+  }
+
+  const spend=pf(acc.spend),leads=getLeads(acc),cpl=leads>0?spend/leads:0;
+  const impr=pi(acc.impressions),freq=pf(acc.frequency);
+
+  const campSummary=camps.map(c=>{
+    const i=getIns(c); const l=getLeads(i); const s=pf(i.spend);
+    return `- ${c.name}: €${s.toFixed(2)} spesi, ${l} lead, CPL €${l>0?(s/l).toFixed(2):'∞'}, freq ${pf(i.frequency).toFixed(2)}, status: ${c.status}`;
+  }).join('\n');
+
+  const adsSummary=ads.map(a=>{
+    const i=getIns(a); const l=getLeads(i); const s=pf(i.spend);
+    const v3=getVidMetric(i,'video_3_sec_watched_actions');
+    const im=pi(i.impressions);
+    const hook=im>0?(v3/im*100).toFixed(1):'—';
+    return `- ${a.name}: €${s.toFixed(2)}, ${l} lead, hook ${hook}%, status ${a.status}, quality: ${i.quality_ranking||'N/A'}`;
+  }).join('\n');
+
+  const prompts={
+    analisi_completa:`Sei un media buyer senior specializzato in Meta Ads per lead generation nel settore health/wellness in Italia. Analizza questi dati reali di campagna e dammi una diagnosi completa con raccomandazioni operative immediate.
+
+CONTESTO BUSINESS:
+- Prodotto: Osmolife Slim (purificatore acqua, €1.800-2.000)
+- Obiettivo: 3 vendite/settimana → scala a riempire 2 venditori (max 8 app/giorno)
+- Tasso setter: 20% (target 35%)
+- Tasso chiusura: 33%
+- Ticket medio: €1.900
+- Budget totale: €140/giorno
+
+DATI PERIODO "${PERIOD}":
+- Spesa account: €${spend.toFixed(2)}
+- Lead totali: ${leads}
+- CPL medio: ${cpl>0?'€'+cpl.toFixed(2):'—'}
+- Impression: ${fmtN(impr)}
+- Frequenza: ${freq.toFixed(2)}
+
+CAMPAGNE:
+${campSummary||'Nessun dato campagne'}
+
+INSERZIONI:
+${adsSummary||'Nessun dato inserzioni — clicca su una campagna prima'}
+
+Dammi:
+1. Diagnosi rapida (cosa va bene, cosa va male)
+2. CPL sostenibile? Proiezione vendite
+3. Top 3 azioni da fare subito
+4. Alert su anomalie che vedi`,
+
+    cpl_analysis:`Analizza il CPL di queste campagne Meta in modo tecnico e pratico.
+
+Dati periodo "${PERIOD}":
+- CPL medio account: ${cpl>0?'€'+cpl.toFixed(2):'—'}
+- Lead: ${leads}, Spesa: €${spend.toFixed(2)}
+- Target CPL: <€15 form Meta, <€10 landing page
+
+Campagne:
+${campSummary}
+
+Dimmi: il CPL è sostenibile? Cosa sta causando eventuali inefficienze? Come abbassarlo?`,
+
+    video_analysis:`Analizza la performance dei video creativi su Meta Ads.
+
+Inserzioni con dati video:
+${adsSummary||'Clicca prima su una campagna per vedere le inserzioni'}
+
+Per ogni video dimmi: hook rate è buono? Dove si perde il pubblico? Quale video tagliare? Quale scalare?`,
+
+    budget_advice:`Consigliami sulla distribuzione del budget Meta Ads.
+
+Budget attuale: €140/giorno totale
+Campagne:
+${campSummary}
+
+Devo redistribuire il budget? Dove togliere? Dove aggiungere? Quando scalare?`,
+
+    learning_phase:`Analizza lo stato della learning phase delle campagne.
+
+Meta richiede 50 conversioni/settimana per uscire dall'apprendimento.
+Dati attuali:
+${campSummary}
+
+Quali campagne sono bloccate in learning? Come uscirne? Cosa NON modificare?`,
+
+    creative_advice:`Dammi consigli creativi basati sui dati di performance.
+
+Inserzioni attive:
+${adsSummary||'Clicca su una campagna per vedere le inserzioni'}
+
+Quale angolo creativo sta funzionando? Quali nuovi hook testare? Cosa cambiare nelle creatività esistenti?`,
+
+    weekly_report:`Genera un report settimanale sintetico per il cliente.
+
+Periodo: ${PERIOD}
+Account: Medical Service Osmolife
+Budget: €140/giorno
+
+Dati:
+- Spesa: €${spend.toFixed(2)}
+- Lead: ${leads}
+- CPL: ${cpl>0?'€'+cpl.toFixed(2):'—'}
+
+Campagne:
+${campSummary}
+
+Formato: executive summary professionale, max 200 parole, con i numeri chiave e le 3 cose più importanti della settimana.`
+  };
+
+  try{
+    const res=await fetch(ANTHROPIC_API,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:prompts[type]||prompts.analisi_completa}]
+      })
+    });
+    const data=await res.json();
+    const text=data.content&&data.content[0]?data.content[0].text:'Errore nella risposta';
+    body.innerHTML=`<div class="ai-response">${escH(text)}</div>`;
+  } catch(e){
+    body.innerHTML=`<div class="ai-placeholder"><div class="ai-ph-icon">❌</div><div class="ai-ph-text">Errore: ${e.message}</div></div>`;
+  }
+}
+
+function clearAI(){
+  $('aiBody').innerHTML='<div class="ai-placeholder"><div class="ai-ph-icon">🤖</div><div class="ai-ph-text">Seleziona un tipo di analisi o scrivi una domanda.</div></div>';
+}
+
+// ══════════════════════════════════════════════
+// ALERTS
+// ══════════════════════════════════════════════
+function checkAlerts(ins, camps){
+  const spend=pf(ins.spend),leads=getLeads(ins);
+  const cpl=leads>0?spend/leads:0;
+  const freq=pf(ins.frequency);
+
+  if(leads===0&&spend>30) addAlert('crit','⚠ Zero lead','€'+spend.toFixed(2)+' spesi senza conversioni — verifica pixel e landing');
+  if(cpl>40&&leads>0) addAlert('crit','CPL critico','CPL €'+cpl.toFixed(2)+' — soglia allarme superata (>€40)');
+  if(cpl>20&&cpl<=40&&leads>0) addAlert('warn','CPL alto','CPL €'+cpl.toFixed(2)+' — monitorare, target <€15');
+  if(freq>3) addAlert('warn','Frequenza alta','Freq. account '+freq.toFixed(2)+' — rischio saturazione pubblico');
+  if(leads>0&&cpl<10) addAlert('good','CPL eccellente','CPL €'+cpl.toFixed(2)+' — sotto target. Considera scaling budget');
+
+  camps.forEach(c=>{
+    const ci=getIns(c);
+    const cf=pf(ci.frequency),cl=getLeads(ci),cs=pf(ci.spend);
+    if(cf>3.5) addAlert('warn','Freq. alta · '+c.name.slice(0,30),'Frequenza '+cf.toFixed(2)+' — cambia creativo');
+    if(cs>30&&cl===0) addAlert('crit','0 lead · '+c.name.slice(0,30),'€'+cs.toFixed(2)+' spesi senza lead');
+  });
+}
+
+function addAlert(type,title,msg){
+  const g=$('alertGrid');
+  const time=new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+  const el=document.createElement('div');
+  el.className=`alert ${type}`;
+  el.innerHTML=`<div class="alert-body"><strong>${title}</strong><span>${msg}</span></div><div class="alert-time">${time}</div>`;
+  g.insertBefore(el,g.firstChild);
+  while(g.children.length>12) g.removeChild(g.lastChild);
+}
+
+function clearAlerts(){
+  $('alertGrid').innerHTML='<div class="alert info"><div class="alert-body"><strong>Alert puliti</strong><span>I nuovi alert appariranno al prossimo aggiornamento.</span></div></div>';
+}
+
+// ══════════════════════════════════════════════
+// EXPORT CSV
+// ══════════════════════════════════════════════
+function exportCSV(){
+  if(!LAST_DATA.campaigns.length){ addAlert('warn','Export','Carica prima i dati'); return; }
+  const rows=[['Campagna','Status','Spesa','Lead','CPL','CTR%','CPM','Frequenza','Reach','Budget/g']];
+  LAST_DATA.campaigns.forEach(c=>{
+    const i=getIns(c),l=getLeads(i),s=pf(i.spend);
+    rows.push([c.name,c.status,s.toFixed(2),l,l>0?(s/l).toFixed(2):'—',pf(i.inline_link_click_ctr).toFixed(2),pf(i.cpm).toFixed(2),pf(i.frequency).toFixed(2),pi(i.reach),c.daily_budget?(parseInt(c.daily_budget)/100).toFixed(0):'—']);
+  });
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download=`osmolife_${PERIOD}_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  addAlert('info','Export completato','File CSV scaricato per periodo: '+PERIOD);
+}
+
+// ══════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════
+function getIns(obj){ return obj.insights&&obj.insights.data&&obj.insights.data[0]?obj.insights.data[0]:{}; }
+function getLeads(ins){
+  if(!ins.actions) return 0;
+  const a=ins.actions.find(x=>x.action_type==='lead'||x.action_type==='onsite_conversion.lead_grouped'||x.action_type==='onsite_conversion.messaging_first_reply');
+  return a?parseInt(a.value):0;
+}
+function getVidMetric(ins,key){
+  if(!ins[key]) return 0;
+  const arr=ins[key];
+  if(Array.isArray(arr)){const i=arr.find(x=>x.action_type==='video_view');return i?parseInt(i.value):0;}
+  return typeof arr==='number'?arr:0;
+}
+function pf(v){ return parseFloat(v||0); }
+function pi(v){ return parseInt(v||0); }
+function fmtN(n){
+  if(n>=1000000) return (n/1000000).toFixed(1)+'M';
+  if(n>=1000) return (n/1000).toFixed(1)+'K';
+  return n.toString();
+}
+function escH(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+</script>
+</body>
+</html>
